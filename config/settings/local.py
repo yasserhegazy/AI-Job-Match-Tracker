@@ -17,7 +17,5 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
 ]
 
-# Relax permissions for local development
-REST_FRAMEWORK["DEFAULT_PERMISSION_CLASSES"] = [
-    "rest_framework.permissions.AllowAny",
-]
+# Email — log to console in development
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
