@@ -1,14 +1,14 @@
 from django.urls import path
 
 from .api.views import (
-    RegisterView,
+    ForgotPasswordView,
+    GoogleAuthView,
     LoginView,
     LogoutView,
-    RefreshView,
-    ForgotPasswordView,
-    ResetPasswordView,
-    GoogleAuthView,
     MeView,
+    RefreshView,
+    RegisterView,
+    ResetPasswordView,
 )
 
 urlpatterns = [

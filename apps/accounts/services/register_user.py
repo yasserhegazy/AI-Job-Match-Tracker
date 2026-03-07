@@ -20,7 +20,7 @@ def register_user(*, email: str, password: str, full_name: str = "") -> "User":
             password=password,
             full_name=full_name,
         )
-    except IntegrityError:
-        raise ValidationError({"email": ["A user with this email already exists."]})
+    except IntegrityError as err:
+        raise ValidationError({"email": ["A user with this email already exists."]}) from err
 
     return user

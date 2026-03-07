@@ -1,8 +1,9 @@
 import pytest
 from django.contrib.auth import get_user_model
-from rest_framework.exceptions import ValidationError, AuthenticationFailed
-from apps.accounts.services.register_user import register_user
+from rest_framework.exceptions import AuthenticationFailed, ValidationError
+
 from apps.accounts.services.login_user import login_user
+from apps.accounts.services.register_user import register_user
 from apps.accounts.services.reset_password import request_password_reset, reset_password
 
 User = get_user_model()
@@ -93,8 +94,8 @@ class TestResetPasswordService:
     def test_reset_password_valid(self):
         user = User.objects.create_user(email="valid@example.com", password="oldpass")
         from django.contrib.auth.tokens import default_token_generator
-        from django.utils.http import urlsafe_base64_encode
         from django.utils.encoding import force_bytes
+        from django.utils.http import urlsafe_base64_encode
 
         uid = urlsafe_base64_encode(force_bytes(str(user.pk)))
         token = default_token_generator.make_token(user)
@@ -105,8 +106,8 @@ class TestResetPasswordService:
 
     def test_reset_password_invalid_token(self):
         user = User.objects.create_user(email="badtoken@example.com", password="oldpass")
-        from django.utils.http import urlsafe_base64_encode
         from django.utils.encoding import force_bytes
+        from django.utils.http import urlsafe_base64_encode
 
         uid = urlsafe_base64_encode(force_bytes(str(user.pk)))
         with pytest.raises(ValidationError):

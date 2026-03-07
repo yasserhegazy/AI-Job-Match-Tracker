@@ -164,8 +164,8 @@ class TestForgotPasswordAPI:
 class TestResetPasswordAPI:
     def test_reset_password_valid(self, api_client, user):
         from django.contrib.auth.tokens import default_token_generator
-        from django.utils.http import urlsafe_base64_encode
         from django.utils.encoding import force_bytes
+        from django.utils.http import urlsafe_base64_encode
 
         uid = urlsafe_base64_encode(force_bytes(str(user.pk)))
         token = default_token_generator.make_token(user)
@@ -180,8 +180,8 @@ class TestResetPasswordAPI:
         assert user.check_password("brandnewpass123")
 
     def test_reset_password_invalid_token(self, api_client, user):
-        from django.utils.http import urlsafe_base64_encode
         from django.utils.encoding import force_bytes
+        from django.utils.http import urlsafe_base64_encode
 
         uid = urlsafe_base64_encode(force_bytes(str(user.pk)))
         response = api_client.post("/api/v1/auth/reset-password", {

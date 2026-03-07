@@ -2,21 +2,21 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
 
-from apps.accounts.services.register_user import register_user
 from apps.accounts.services.login_user import login_user
+from apps.accounts.services.register_user import register_user
 from apps.accounts.services.reset_password import request_password_reset, reset_password
 
 from .serializers import (
-    RegisterSerializer,
-    LoginSerializer,
     ForgotPasswordSerializer,
-    ResetPasswordSerializer,
+    LoginSerializer,
     LogoutSerializer,
-    UserResponseSerializer,
     MeResponseSerializer,
+    RegisterSerializer,
+    ResetPasswordSerializer,
+    UserResponseSerializer,
 )
 
 

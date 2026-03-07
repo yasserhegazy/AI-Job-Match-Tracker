@@ -34,8 +34,8 @@ def reset_password(*, uid: str, token: str, new_password: str) -> dict:
     try:
         user_id = urlsafe_base64_decode(uid).decode()
         user = User.objects.get(pk=user_id, is_active=True)
-    except (User.DoesNotExist, ValueError, TypeError):
-        raise ValidationError({"token": ["Invalid or expired reset link."]})
+    except (User.DoesNotExist, ValueError, TypeError) as err:
+        raise ValidationError({"token": ["Invalid or expired reset link."]}) from err
 
     if not default_token_generator.check_token(user, token):
         raise ValidationError({"token": ["Invalid or expired reset link."]})

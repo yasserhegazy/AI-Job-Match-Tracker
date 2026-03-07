@@ -12,7 +12,7 @@ def login_user(*, email: str, password: str) -> "User":
     try:
         user = User.objects.get(email=email)
     except User.DoesNotExist:
-        raise AuthenticationFailed("Invalid email or password.")
+        raise AuthenticationFailed("Invalid email or password.") from None
 
     if not user.check_password(password):
         raise AuthenticationFailed("Invalid email or password.")
