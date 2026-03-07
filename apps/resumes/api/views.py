@@ -57,7 +57,18 @@ class ResumeDetailView(APIView):
         resume = self._get_resume(request, pk)
         serializer = ResumeUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        resume = update_resume_metadata(resume, serializer.validated_data)
+
+        validated = serializer.validated_data
+        if "isDefault" in validated and validated["isDefault"]:
+            resume = set_default_resume(request.user, pk)
+
+        update_fields = {}
+        if "title" in validated:
+            update_fields["title"] = validated["title"]
+
+        if update_fields:
+            resume = update_resume_metadata(resume, update_fields)
+
         response_serializer = ResumeDetailSerializer(resume)
         return success_response(response_serializer.data)
 

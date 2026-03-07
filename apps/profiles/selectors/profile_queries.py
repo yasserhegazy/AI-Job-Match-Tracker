@@ -69,23 +69,23 @@ def get_profile_completion_status(profile: CandidateProfile) -> dict:
     from apps.resumes.models import BaseResume
 
     has_basics = bool(profile.headline or profile.summary)
-    has_skills = profile.skills.exists()
-    has_experience = profile.experiences.exists()
-    has_education = profile.education.exists()
-    has_resume = BaseResume.objects.filter(
-        user=profile.user, archived_at__isnull=True
-    ).exists()
+    has_target_roles = bool(profile.target_roles.all())
+    has_skills = bool(profile.skills.all())
+    has_experience = bool(profile.experiences.all())
+    has_education = bool(profile.education.all())
+    has_projects = bool(profile.projects.all())
+    has_resume = BaseResume.objects.filter(user=profile.user, archived_at__isnull=True).exists()
 
     scored = [has_basics, has_skills, has_experience, has_education, has_resume]
     percentage = int((sum(scored) / len(scored)) * 100)
 
     return {
         "hasBasics": has_basics,
-        "hasTargetRoles": profile.target_roles.exists(),
+        "hasTargetRoles": has_target_roles,
         "hasSkills": has_skills,
         "hasExperience": has_experience,
         "hasEducation": has_education,
-        "hasProjects": profile.projects.exists(),
+        "hasProjects": has_projects,
         "hasResume": has_resume,
         "percentage": percentage,
     }

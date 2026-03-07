@@ -1,9 +1,8 @@
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
-from rest_framework.exceptions import ValidationError, NotFound
+from rest_framework.exceptions import NotFound, ValidationError
 
-from apps.resumes.models import BaseResume
 from apps.resumes.services.archive_resume import archive_resume
 from apps.resumes.services.select_default_resume import set_default_resume
 from apps.resumes.services.update_resume import update_resume_metadata
@@ -13,9 +12,7 @@ User = get_user_model()
 
 
 def make_pdf(name="test.pdf", size=1024):
-    return SimpleUploadedFile(
-        name, b"%PDF-" + b"x" * size, content_type="application/pdf"
-    )
+    return SimpleUploadedFile(name, b"%PDF-" + b"x" * size, content_type="application/pdf")
 
 
 @pytest.mark.django_db
@@ -40,10 +37,7 @@ class TestUploadResume:
 
     def test_upload_too_large(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
-        big_file = SimpleUploadedFile(
-            "big.pdf", b"%PDF-" + b"x" * (11 * 1024 * 1024),
-            content_type="application/pdf"
-        )
+        big_file = SimpleUploadedFile("big.pdf", b"%PDF-" + b"x" * (11 * 1024 * 1024), content_type="application/pdf")
         with pytest.raises(ValidationError):
             upload_resume(user, big_file, "Big")
 
@@ -63,6 +57,7 @@ class TestSetDefaultResume:
 
     def test_set_default_nonexistent(self):
         import uuid
+
         user = User.objects.create_user(email="test@example.com", password="password123")
         with pytest.raises(NotFound):
             set_default_resume(user, uuid.uuid4())

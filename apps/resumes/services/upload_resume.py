@@ -17,13 +17,12 @@ def upload_resume(user, file, title: str) -> BaseResume:
 
     active_count = user.resumes.filter(archived_at__isnull=True).count()
     if active_count >= MAX_RESUMES_PER_USER:
-        raise ValidationError(
-            {"file": f"Maximum {MAX_RESUMES_PER_USER} active resumes allowed."}
-        )
+        raise ValidationError({"file": f"Maximum {MAX_RESUMES_PER_USER} active resumes allowed."})
 
     profile = get_profile_by_user(user)
     if not profile:
         from apps.profiles.services.create_profile import create_profile
+
         profile = create_profile(user)
 
     file_info = save_uploaded_file(file, "resumes", str(user.id))

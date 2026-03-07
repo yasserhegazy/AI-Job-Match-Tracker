@@ -121,8 +121,4 @@ class Command(BaseCommand):
             if created:
                 created_count += 1
 
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Seeded {created_count} new skills (total: {Skill.objects.count()})"
-            )
-        )
+        self.stdout.write(self.style.SUCCESS(f"Seeded {created_count} new skills (total: {Skill.objects.count()})"))

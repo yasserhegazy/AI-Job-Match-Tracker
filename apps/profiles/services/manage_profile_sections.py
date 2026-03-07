@@ -14,14 +14,10 @@ MAX_PROFILE_SKILLS = 50
 
 
 @transaction.atomic
-def set_profile_skills(
-    profile: CandidateProfile, skills_data: list[dict]
-) -> list[ProfileSkill]:
+def set_profile_skills(profile: CandidateProfile, skills_data: list[dict]) -> list[ProfileSkill]:
     """Replace all manual profile skills atomically."""
     if len(skills_data) > MAX_PROFILE_SKILLS:
-        raise ValidationError(
-            {"skills": f"Maximum {MAX_PROFILE_SKILLS} skills allowed."}
-        )
+        raise ValidationError({"skills": f"Maximum {MAX_PROFILE_SKILLS} skills allowed."})
 
     profile.skills.filter(source="manual").delete()
 
@@ -51,7 +47,7 @@ def _resolve_skill(skill_data: dict) -> Skill:
         try:
             return Skill.objects.get(id=skill_id)
         except Skill.DoesNotExist:
-            raise ValidationError({"skills": f"Skill with id '{skill_id}' not found."})
+            raise ValidationError({"skills": f"Skill with id '{skill_id}' not found."}) from None
 
     if skill_name:
         slug = skill_name.lower().replace(" ", "-").replace("/", "-")
@@ -64,9 +60,7 @@ def _resolve_skill(skill_data: dict) -> Skill:
     raise ValidationError({"skills": "Each skill must have either skillId or skillName."})
 
 
-def create_experience(
-    profile: CandidateProfile, data: dict
-) -> ProfileExperience:
+def create_experience(profile: CandidateProfile, data: dict) -> ProfileExperience:
     return ProfileExperience.objects.create(profile=profile, source="manual", **data)
 
 
@@ -81,9 +75,7 @@ def delete_experience(experience: ProfileExperience) -> None:
     experience.delete()
 
 
-def create_education(
-    profile: CandidateProfile, data: dict
-) -> ProfileEducation:
+def create_education(profile: CandidateProfile, data: dict) -> ProfileEducation:
     return ProfileEducation.objects.create(profile=profile, source="manual", **data)
 
 
@@ -98,9 +90,7 @@ def delete_education(education: ProfileEducation) -> None:
     education.delete()
 
 
-def create_project(
-    profile: CandidateProfile, data: dict
-) -> ProfileProject:
+def create_project(profile: CandidateProfile, data: dict) -> ProfileProject:
     return ProfileProject.objects.create(profile=profile, source="manual", **data)
 
 

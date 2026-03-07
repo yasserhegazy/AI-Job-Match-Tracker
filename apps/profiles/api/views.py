@@ -1,4 +1,3 @@
-from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
@@ -17,10 +16,10 @@ from apps.profiles.api.serializers import (
 from apps.profiles.selectors.profile_queries import (
     get_education,
     get_experiences,
+    get_profile_skills,
     get_profile_with_sections,
     get_projects,
     get_target_roles,
-    get_profile_skills,
     search_skills,
 )
 from apps.profiles.services.create_profile import create_profile, update_profile
@@ -36,7 +35,11 @@ from apps.profiles.services.manage_profile_sections import (
     update_experience,
     update_project,
 )
-from apps.profiles.services.manage_target_roles import set_target_roles
+from apps.profiles.services.manage_target_roles import (
+    add_target_role,
+    delete_target_role,
+    set_target_roles,
+)
 from shared.utils.responses import created_response, no_content_response, success_response
 
 
@@ -91,6 +94,20 @@ class TargetRolesView(APIView):
         serializer = TargetRoleSerializer(roles, many=True)
         return success_response(serializer.data)
 
+    def post(self, request):
+        serializer = TargetRoleSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        profile = get_profile_with_sections(request.user)
+        if not profile:
+            profile = create_profile(request.user)
+        role = add_target_role(
+            profile,
+            role_name=serializer.validated_data["role_name"],
+            priority=serializer.validated_data.get("priority"),
+        )
+        response_serializer = TargetRoleSerializer(role)
+        return created_response(response_serializer.data)
+
     def put(self, request):
         serializer = TargetRolesInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -105,6 +122,17 @@ class TargetRolesView(APIView):
         roles = set_target_roles(profile, roles_data)
         response_serializer = TargetRoleSerializer(roles, many=True)
         return success_response(response_serializer.data)
+
+
+class TargetRoleDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, pk):
+        profile = get_profile_with_sections(request.user)
+        if not profile:
+            profile = create_profile(request.user)
+        delete_target_role(profile, pk)
+        return no_content_response()
 
 
 class ProfileSkillsView(APIView):
@@ -146,13 +174,17 @@ class SkillSearchView(APIView):
     def get(self, request):
         query = request.query_params.get("search", "")
         category = request.query_params.get("category", "")
-        limit = min(int(request.query_params.get("limit", 20)), 50)
+        try:
+            limit = min(int(request.query_params.get("limit", 20)), 50)
+        except (ValueError, TypeError):
+            limit = 20
         skills = search_skills(query=query, category=category, limit=limit)
         serializer = SkillSerializer(skills, many=True)
         return success_response(serializer.data)
 
 
 # --- Experience CRUD ---
+
 
 class ExperienceListView(APIView):
     permission_classes = [IsAuthenticated]
@@ -181,13 +213,16 @@ class ExperienceDetailView(APIView):
 
     def _get_experience(self, request, pk):
         from apps.profiles.models import ProfileExperience
+
         try:
             exp = ProfileExperience.objects.select_related("profile__user").get(pk=pk)
         except ProfileExperience.DoesNotExist:
             from rest_framework.exceptions import NotFound
-            raise NotFound("Experience not found.")
+
+            raise NotFound("Experience not found.") from None
         if exp.profile.user != request.user:
             from rest_framework.exceptions import PermissionDenied
+
             raise PermissionDenied("You do not own this resource.")
         return exp
 
@@ -206,6 +241,7 @@ class ExperienceDetailView(APIView):
 
 
 # --- Education CRUD ---
+
 
 class EducationListView(APIView):
     permission_classes = [IsAuthenticated]
@@ -234,13 +270,16 @@ class EducationDetailView(APIView):
 
     def _get_education(self, request, pk):
         from apps.profiles.models import ProfileEducation
+
         try:
             edu = ProfileEducation.objects.select_related("profile__user").get(pk=pk)
         except ProfileEducation.DoesNotExist:
             from rest_framework.exceptions import NotFound
-            raise NotFound("Education not found.")
+
+            raise NotFound("Education not found.") from None
         if edu.profile.user != request.user:
             from rest_framework.exceptions import PermissionDenied
+
             raise PermissionDenied("You do not own this resource.")
         return edu
 
@@ -259,6 +298,7 @@ class EducationDetailView(APIView):
 
 
 # --- Project CRUD ---
+
 
 class ProjectListView(APIView):
     permission_classes = [IsAuthenticated]
@@ -287,13 +327,16 @@ class ProjectDetailView(APIView):
 
     def _get_project(self, request, pk):
         from apps.profiles.models import ProfileProject
+
         try:
             proj = ProfileProject.objects.select_related("profile__user").get(pk=pk)
         except ProfileProject.DoesNotExist:
             from rest_framework.exceptions import NotFound
-            raise NotFound("Project not found.")
+
+            raise NotFound("Project not found.") from None
         if proj.profile.user != request.user:
             from rest_framework.exceptions import PermissionDenied
+
             raise PermissionDenied("You do not own this resource.")
         return proj
 

@@ -8,11 +8,11 @@ from apps.resumes.models import BaseResume
 def set_default_resume(user, resume_id) -> BaseResume:
     """Set a resume as default, unsetting the previous default."""
     try:
-        resume = user.resumes.get(pk=resume_id, archived_at__isnull=True)
+        resume = user.resumes.select_for_update().get(pk=resume_id, archived_at__isnull=True)
     except BaseResume.DoesNotExist:
-        raise NotFound("Resume not found.")
+        raise NotFound("Resume not found.") from None
 
-    user.resumes.filter(is_default=True).update(is_default=False)
+    user.resumes.filter(is_default=True).exclude(pk=resume_id).update(is_default=False)
     resume.is_default = True
-    resume.save()
+    resume.save(update_fields=["is_default"])
     return resume

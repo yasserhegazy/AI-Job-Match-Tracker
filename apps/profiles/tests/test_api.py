@@ -33,10 +33,14 @@ class TestProfileMeAPI:
     def test_patch_profile(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
         client = get_auth_client(user)
-        response = client.patch("/api/v1/profiles/me", {
-            "headline": "Senior Backend Engineer",
-            "locationText": "New York",
-        }, format="json")
+        response = client.patch(
+            "/api/v1/profiles/me",
+            {
+                "headline": "Senior Backend Engineer",
+                "locationText": "New York",
+            },
+            format="json",
+        )
         assert response.status_code == 200
         assert response.data["headline"] == "Senior Backend Engineer"
         assert response.data["locationText"] == "New York"
@@ -44,9 +48,13 @@ class TestProfileMeAPI:
     def test_patch_profile_invalid_url(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
         client = get_auth_client(user)
-        response = client.patch("/api/v1/profiles/me", {
-            "linkedinUrl": "not-a-url",
-        }, format="json")
+        response = client.patch(
+            "/api/v1/profiles/me",
+            {
+                "linkedinUrl": "not-a-url",
+            },
+            format="json",
+        )
         assert response.status_code == 400
 
 
@@ -55,12 +63,16 @@ class TestTargetRolesAPI:
     def test_put_target_roles(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
         client = get_auth_client(user)
-        response = client.put("/api/v1/profiles/me/target-roles", {
-            "roles": [
-                {"roleName": "Backend Engineer", "priority": 1},
-                {"roleName": "DevOps Engineer", "priority": 2},
-            ]
-        }, format="json")
+        response = client.put(
+            "/api/v1/profiles/me/target-roles",
+            {
+                "roles": [
+                    {"roleName": "Backend Engineer", "priority": 1},
+                    {"roleName": "DevOps Engineer", "priority": 2},
+                ]
+            },
+            format="json",
+        )
         assert response.status_code == 200
         assert len(response.data) == 2
 
@@ -78,12 +90,16 @@ class TestProfileSkillsAPI:
     def test_put_skills(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
         client = get_auth_client(user)
-        response = client.put("/api/v1/profiles/me/skills", {
-            "skills": [
-                {"skillName": "Python", "proficiencyLevel": "advanced"},
-                {"skillName": "Django", "proficiencyLevel": "intermediate"},
-            ]
-        }, format="json")
+        response = client.put(
+            "/api/v1/profiles/me/skills",
+            {
+                "skills": [
+                    {"skillName": "Python", "proficiencyLevel": "advanced"},
+                    {"skillName": "Django", "proficiencyLevel": "intermediate"},
+                ]
+            },
+            format="json",
+        )
         assert response.status_code == 200
         assert len(response.data) == 2
 
@@ -124,20 +140,22 @@ class TestExperienceAPI:
     def test_create_experience(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
         client = get_auth_client(user)
-        response = client.post("/api/v1/profiles/me/experiences", {
-            "companyName": "Acme Corp",
-            "title": "Backend Developer",
-            "startDate": "2022-01-01",
-            "isCurrent": True,
-        }, format="json")
+        response = client.post(
+            "/api/v1/profiles/me/experiences",
+            {
+                "companyName": "Acme Corp",
+                "title": "Backend Developer",
+                "startDate": "2022-01-01",
+                "isCurrent": True,
+            },
+            format="json",
+        )
         assert response.status_code == 201
         assert response.data["companyName"] == "Acme Corp"
 
     def test_list_experiences(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
-        user.profile.experiences.create(
-            company_name="Acme", title="Dev", source="manual"
-        )
+        user.profile.experiences.create(company_name="Acme", title="Dev", source="manual")
         client = get_auth_client(user)
         response = client.get("/api/v1/profiles/me/experiences")
         assert response.status_code == 200
@@ -145,21 +163,15 @@ class TestExperienceAPI:
 
     def test_update_experience(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
-        exp = user.profile.experiences.create(
-            company_name="Acme", title="Dev", source="manual"
-        )
+        exp = user.profile.experiences.create(company_name="Acme", title="Dev", source="manual")
         client = get_auth_client(user)
-        response = client.patch(f"/api/v1/profiles/me/experiences/{exp.id}", {
-            "title": "Senior Dev"
-        }, format="json")
+        response = client.patch(f"/api/v1/profiles/me/experiences/{exp.id}", {"title": "Senior Dev"}, format="json")
         assert response.status_code == 200
         assert response.data["title"] == "Senior Dev"
 
     def test_delete_experience(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
-        exp = user.profile.experiences.create(
-            company_name="Acme", title="Dev", source="manual"
-        )
+        exp = user.profile.experiences.create(company_name="Acme", title="Dev", source="manual")
         client = get_auth_client(user)
         response = client.delete(f"/api/v1/profiles/me/experiences/{exp.id}")
         assert response.status_code == 204
@@ -167,13 +179,9 @@ class TestExperienceAPI:
     def test_cannot_access_other_user_experience(self):
         user1 = User.objects.create_user(email="user1@example.com", password="password123")
         user2 = User.objects.create_user(email="user2@example.com", password="password123")
-        exp = user1.profile.experiences.create(
-            company_name="Acme", title="Dev", source="manual"
-        )
+        exp = user1.profile.experiences.create(company_name="Acme", title="Dev", source="manual")
         client = get_auth_client(user2)
-        response = client.patch(f"/api/v1/profiles/me/experiences/{exp.id}", {
-            "title": "Hacked"
-        }, format="json")
+        response = client.patch(f"/api/v1/profiles/me/experiences/{exp.id}", {"title": "Hacked"}, format="json")
         assert response.status_code == 403
 
 
@@ -182,18 +190,20 @@ class TestEducationAPI:
     def test_create_education(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
         client = get_auth_client(user)
-        response = client.post("/api/v1/profiles/me/education", {
-            "institutionName": "MIT",
-            "degreeName": "BSc Computer Science",
-        }, format="json")
+        response = client.post(
+            "/api/v1/profiles/me/education",
+            {
+                "institutionName": "MIT",
+                "degreeName": "BSc Computer Science",
+            },
+            format="json",
+        )
         assert response.status_code == 201
         assert response.data["institutionName"] == "MIT"
 
     def test_delete_education(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
-        edu = user.profile.education.create(
-            institution_name="MIT", source="manual"
-        )
+        edu = user.profile.education.create(institution_name="MIT", source="manual")
         client = get_auth_client(user)
         response = client.delete(f"/api/v1/profiles/me/education/{edu.id}")
         assert response.status_code == 204
@@ -204,10 +214,14 @@ class TestProjectAPI:
     def test_create_project(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
         client = get_auth_client(user)
-        response = client.post("/api/v1/profiles/me/projects", {
-            "name": "AI Tracker",
-            "description": "Job tracking app",
-        }, format="json")
+        response = client.post(
+            "/api/v1/profiles/me/projects",
+            {
+                "name": "AI Tracker",
+                "description": "Job tracking app",
+            },
+            format="json",
+        )
         assert response.status_code == 201
         assert response.data["name"] == "AI Tracker"
 

@@ -19,8 +19,14 @@ class ResumeSummarySerializer(serializers.ModelSerializer):
     class Meta:
         model = BaseResume
         fields = [
-            "id", "title", "fileName", "fileType", "fileSizeBytes",
-            "isDefault", "parsingStatus", "uploadedAt",
+            "id",
+            "title",
+            "fileName",
+            "fileType",
+            "fileSizeBytes",
+            "isDefault",
+            "parsingStatus",
+            "uploadedAt",
         ]
         read_only_fields = fields
 
@@ -38,12 +44,20 @@ class ResumeDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = BaseResume
         fields = [
-            "id", "title", "fileName", "fileType", "fileSizeBytes",
-            "isDefault", "parsingStatus", "checksum",
-            "uploadedAt", "archivedAt",
+            "id",
+            "title",
+            "fileName",
+            "fileType",
+            "fileSizeBytes",
+            "isDefault",
+            "parsingStatus",
+            "checksum",
+            "uploadedAt",
+            "archivedAt",
         ]
         read_only_fields = fields
 
 
 class ResumeUpdateSerializer(serializers.Serializer):
-    title = serializers.CharField(max_length=255)
+    title = serializers.CharField(max_length=255, required=False)
+    isDefault = serializers.BooleanField(required=False)

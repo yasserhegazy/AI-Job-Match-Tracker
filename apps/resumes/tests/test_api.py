@@ -17,9 +17,7 @@ def get_auth_client(user):
 
 
 def make_pdf(name="test.pdf", size=1024):
-    return SimpleUploadedFile(
-        name, b"%PDF-" + b"x" * size, content_type="application/pdf"
-    )
+    return SimpleUploadedFile(name, b"%PDF-" + b"x" * size, content_type="application/pdf")
 
 
 @pytest.mark.django_db
@@ -27,10 +25,14 @@ class TestResumeListCreateAPI:
     def test_upload_resume(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
         client = get_auth_client(user)
-        response = client.post("/api/v1/resumes", {
-            "file": make_pdf(),
-            "title": "My Resume",
-        }, format="multipart")
+        response = client.post(
+            "/api/v1/resumes",
+            {
+                "file": make_pdf(),
+                "title": "My Resume",
+            },
+            format="multipart",
+        )
         assert response.status_code == 201
         assert response.data["title"] == "My Resume"
         assert response.data["isDefault"] is True
@@ -64,9 +66,7 @@ class TestResumeDetailAPI:
         user = User.objects.create_user(email="test@example.com", password="password123")
         resume = upload_resume(user, make_pdf(), "Old")
         client = get_auth_client(user)
-        response = client.patch(f"/api/v1/resumes/{resume.id}", {
-            "title": "New Title"
-        }, format="json")
+        response = client.patch(f"/api/v1/resumes/{resume.id}", {"title": "New Title"}, format="json")
         assert response.status_code == 200
         assert response.data["title"] == "New Title"
 

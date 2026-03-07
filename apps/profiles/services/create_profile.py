@@ -13,9 +13,16 @@ def create_profile(user) -> CandidateProfile:
 def update_profile(profile: CandidateProfile, data: dict) -> CandidateProfile:
     """Update profile basic fields."""
     allowed_fields = {
-        "full_name", "headline", "summary", "location_text", "country_code",
-        "years_of_experience", "work_mode_preference",
-        "linkedin_url", "github_url", "portfolio_url",
+        "full_name",
+        "headline",
+        "summary",
+        "location_text",
+        "country_code",
+        "years_of_experience",
+        "work_mode_preference",
+        "linkedin_url",
+        "github_url",
+        "portfolio_url",
     }
     for field, value in data.items():
         if field in allowed_fields:

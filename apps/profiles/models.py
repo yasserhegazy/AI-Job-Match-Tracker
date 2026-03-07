@@ -15,9 +15,7 @@ class CandidateProfile(BaseModel):
     summary = models.TextField(blank=True, default="")
     location_text = models.CharField(max_length=255, blank=True, default="")
     country_code = models.CharField(max_length=10, blank=True, default="")
-    years_of_experience = models.DecimalField(
-        max_digits=4, decimal_places=1, null=True, blank=True
-    )
+    years_of_experience = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
     work_mode_preference = models.CharField(max_length=30, blank=True, default="")
     linkedin_url = models.URLField(blank=True, default="")
     github_url = models.URLField(blank=True, default="")
@@ -31,9 +29,7 @@ class CandidateProfile(BaseModel):
 
 
 class ProfileTargetRole(BaseModel):
-    profile = models.ForeignKey(
-        CandidateProfile, on_delete=models.CASCADE, related_name="target_roles"
-    )
+    profile = models.ForeignKey(CandidateProfile, on_delete=models.CASCADE, related_name="target_roles")
     role_name = models.CharField(max_length=100)
     priority = models.SmallIntegerField(default=1)
 
@@ -59,16 +55,10 @@ class Skill(BaseModel):
 
 
 class ProfileSkill(BaseModel):
-    profile = models.ForeignKey(
-        CandidateProfile, on_delete=models.CASCADE, related_name="skills"
-    )
-    skill = models.ForeignKey(
-        Skill, on_delete=models.CASCADE, related_name="profile_skills"
-    )
+    profile = models.ForeignKey(CandidateProfile, on_delete=models.CASCADE, related_name="skills")
+    skill = models.ForeignKey(Skill, on_delete=models.CASCADE, related_name="profile_skills")
     proficiency_level = models.CharField(max_length=30, blank=True, default="")
-    years_used = models.DecimalField(
-        max_digits=4, decimal_places=1, null=True, blank=True
-    )
+    years_used = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
     source = models.CharField(max_length=30, default="manual")
     is_primary = models.BooleanField(default=False)
 
@@ -81,9 +71,7 @@ class ProfileSkill(BaseModel):
 
 
 class ProfileExperience(BaseModel):
-    profile = models.ForeignKey(
-        CandidateProfile, on_delete=models.CASCADE, related_name="experiences"
-    )
+    profile = models.ForeignKey(CandidateProfile, on_delete=models.CASCADE, related_name="experiences")
     company_name = models.CharField(max_length=255)
     title = models.CharField(max_length=255)
     employment_type = models.CharField(max_length=50, blank=True, default="")
@@ -104,9 +92,7 @@ class ProfileExperience(BaseModel):
 
 
 class ProfileEducation(BaseModel):
-    profile = models.ForeignKey(
-        CandidateProfile, on_delete=models.CASCADE, related_name="education"
-    )
+    profile = models.ForeignKey(CandidateProfile, on_delete=models.CASCADE, related_name="education")
     institution_name = models.CharField(max_length=255)
     degree_name = models.CharField(max_length=255, blank=True, default="")
     field_of_study = models.CharField(max_length=255, blank=True, default="")
@@ -126,9 +112,7 @@ class ProfileEducation(BaseModel):
 
 
 class ProfileProject(BaseModel):
-    profile = models.ForeignKey(
-        CandidateProfile, on_delete=models.CASCADE, related_name="projects"
-    )
+    profile = models.ForeignKey(CandidateProfile, on_delete=models.CASCADE, related_name="projects")
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True, default="")
     repo_url = models.URLField(blank=True, default="")

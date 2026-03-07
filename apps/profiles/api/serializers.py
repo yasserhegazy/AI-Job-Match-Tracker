@@ -10,8 +10,8 @@ from apps.profiles.models import (
     Skill,
 )
 
-
 # --- Skill ---
+
 
 class SkillSerializer(serializers.ModelSerializer):
     displayName = serializers.CharField(source="display_name")
@@ -23,6 +23,7 @@ class SkillSerializer(serializers.ModelSerializer):
 
 
 # --- Target Roles ---
+
 
 class TargetRoleSerializer(serializers.ModelSerializer):
     roleName = serializers.CharField(source="role_name")
@@ -39,17 +40,29 @@ class TargetRolesInputSerializer(serializers.Serializer):
 
 # --- Profile Skills ---
 
+
 class ProfileSkillReadSerializer(serializers.ModelSerializer):
-    skill = SkillSerializer(read_only=True)
+    skillId = serializers.UUIDField(source="skill.id", read_only=True)
+    skillName = serializers.CharField(source="skill.display_name", read_only=True)
+    skillSlug = serializers.CharField(source="skill.slug", read_only=True)
+    skillCategory = serializers.CharField(source="skill.category", read_only=True)
     proficiencyLevel = serializers.CharField(source="proficiency_level")
-    yearsUsed = serializers.DecimalField(
-        source="years_used", max_digits=4, decimal_places=1, allow_null=True
-    )
+    yearsUsed = serializers.DecimalField(source="years_used", max_digits=4, decimal_places=1, allow_null=True)
     isPrimary = serializers.BooleanField(source="is_primary")
 
     class Meta:
         model = ProfileSkill
-        fields = ["id", "skill", "proficiencyLevel", "yearsUsed", "source", "isPrimary"]
+        fields = [
+            "id",
+            "skillId",
+            "skillName",
+            "skillSlug",
+            "skillCategory",
+            "proficiencyLevel",
+            "yearsUsed",
+            "source",
+            "isPrimary",
+        ]
         read_only_fields = fields
 
 
@@ -57,9 +70,7 @@ class ProfileSkillInputItemSerializer(serializers.Serializer):
     skillId = serializers.UUIDField(required=False, allow_null=True)
     skillName = serializers.CharField(required=False, allow_blank=True)
     proficiencyLevel = serializers.CharField(required=False, allow_blank=True, default="")
-    yearsUsed = serializers.DecimalField(
-        max_digits=4, decimal_places=1, required=False, allow_null=True, default=None
-    )
+    yearsUsed = serializers.DecimalField(max_digits=4, decimal_places=1, required=False, allow_null=True, default=None)
     isPrimary = serializers.BooleanField(required=False, default=False)
 
 
@@ -69,15 +80,14 @@ class ProfileSkillsInputSerializer(serializers.Serializer):
 
 # --- Profile Basics ---
 
+
 class ProfileUpdateSerializer(serializers.Serializer):
     fullName = serializers.CharField(max_length=255, required=False)
     headline = serializers.CharField(max_length=255, required=False, allow_blank=True)
     summary = serializers.CharField(required=False, allow_blank=True)
     locationText = serializers.CharField(max_length=255, required=False, allow_blank=True)
     countryCode = serializers.CharField(max_length=10, required=False, allow_blank=True)
-    yearsOfExperience = serializers.DecimalField(
-        max_digits=4, decimal_places=1, required=False, allow_null=True
-    )
+    yearsOfExperience = serializers.DecimalField(max_digits=4, decimal_places=1, required=False, allow_null=True)
     workModePreference = serializers.CharField(max_length=30, required=False, allow_blank=True)
     linkedinUrl = serializers.URLField(required=False, allow_blank=True)
     githubUrl = serializers.URLField(required=False, allow_blank=True)
@@ -90,9 +100,7 @@ class ProfileResponseSerializer(serializers.ModelSerializer):
     summary = serializers.CharField()
     locationText = serializers.CharField(source="location_text")
     countryCode = serializers.CharField(source="country_code")
-    yearsOfExperience = serializers.DecimalField(
-        source="years_of_experience", max_digits=4, decimal_places=1
-    )
+    yearsOfExperience = serializers.DecimalField(source="years_of_experience", max_digits=4, decimal_places=1)
     workModePreference = serializers.CharField(source="work_mode_preference")
     linkedinUrl = serializers.URLField(source="linkedin_url")
     githubUrl = serializers.URLField(source="github_url")
@@ -104,11 +112,22 @@ class ProfileResponseSerializer(serializers.ModelSerializer):
     class Meta:
         model = CandidateProfile
         fields = [
-            "id", "fullName", "headline", "summary", "locationText", "countryCode",
-            "yearsOfExperience", "workModePreference",
-            "linkedinUrl", "githubUrl", "portfolioUrl",
-            "targetRoles", "skills", "completionStatus",
-            "createdAt", "updatedAt",
+            "id",
+            "fullName",
+            "headline",
+            "summary",
+            "locationText",
+            "countryCode",
+            "yearsOfExperience",
+            "workModePreference",
+            "linkedinUrl",
+            "githubUrl",
+            "portfolioUrl",
+            "targetRoles",
+            "skills",
+            "completionStatus",
+            "createdAt",
+            "updatedAt",
         ]
         read_only_fields = fields
 
@@ -117,10 +136,12 @@ class ProfileResponseSerializer(serializers.ModelSerializer):
 
     def get_completionStatus(self, obj):
         from apps.profiles.selectors.profile_queries import get_profile_completion_status
+
         return get_profile_completion_status(obj)
 
 
 # --- Experiences ---
+
 
 class ExperienceSerializer(serializers.ModelSerializer):
     companyName = serializers.CharField(source="company_name")
@@ -134,9 +155,18 @@ class ExperienceSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProfileExperience
         fields = [
-            "id", "companyName", "title", "employmentType", "locationText",
-            "startDate", "endDate", "isCurrent", "description", "sortOrder",
-            "createdAt", "updatedAt",
+            "id",
+            "companyName",
+            "title",
+            "employmentType",
+            "locationText",
+            "startDate",
+            "endDate",
+            "isCurrent",
+            "description",
+            "sortOrder",
+            "createdAt",
+            "updatedAt",
         ]
         read_only_fields = ["id", "createdAt", "updatedAt"]
 
@@ -145,6 +175,7 @@ class ExperienceSerializer(serializers.ModelSerializer):
 
 
 # --- Education ---
+
 
 class EducationSerializer(serializers.ModelSerializer):
     institutionName = serializers.CharField(source="institution_name")
@@ -158,9 +189,17 @@ class EducationSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProfileEducation
         fields = [
-            "id", "institutionName", "degreeName", "fieldOfStudy",
-            "startDate", "endDate", "gradeText", "description", "sortOrder",
-            "createdAt", "updatedAt",
+            "id",
+            "institutionName",
+            "degreeName",
+            "fieldOfStudy",
+            "startDate",
+            "endDate",
+            "gradeText",
+            "description",
+            "sortOrder",
+            "createdAt",
+            "updatedAt",
         ]
         read_only_fields = ["id", "createdAt", "updatedAt"]
 
@@ -169,6 +208,7 @@ class EducationSerializer(serializers.ModelSerializer):
 
 
 # --- Projects ---
+
 
 class ProjectSerializer(serializers.ModelSerializer):
     repoUrl = serializers.URLField(source="repo_url", required=False, allow_blank=True)
@@ -180,9 +220,16 @@ class ProjectSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProfileProject
         fields = [
-            "id", "name", "description", "repoUrl", "demoUrl",
-            "startDate", "endDate", "sortOrder",
-            "createdAt", "updatedAt",
+            "id",
+            "name",
+            "description",
+            "repoUrl",
+            "demoUrl",
+            "startDate",
+            "endDate",
+            "sortOrder",
+            "createdAt",
+            "updatedAt",
         ]
         read_only_fields = ["id", "createdAt", "updatedAt"]
 

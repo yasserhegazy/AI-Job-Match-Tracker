@@ -10,12 +10,14 @@ from apps.profiles.api.views import (
     ProjectDetailView,
     ProjectListView,
     SkillSearchView,
+    TargetRoleDetailView,
     TargetRolesView,
 )
 
 urlpatterns = [
     path("profiles/me", ProfileMeView.as_view(), name="profile-me"),
     path("profiles/me/target-roles", TargetRolesView.as_view(), name="profile-target-roles"),
+    path("profiles/me/target-roles/<uuid:pk>", TargetRoleDetailView.as_view(), name="profile-target-role-detail"),
     path("profiles/me/skills", ProfileSkillsView.as_view(), name="profile-skills"),
     path("profiles/me/experiences", ExperienceListView.as_view(), name="profile-experiences"),
     path("profiles/me/experiences/<uuid:pk>", ExperienceDetailView.as_view(), name="profile-experience-detail"),

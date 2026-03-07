@@ -73,6 +73,7 @@ class MeResponseSerializer(serializers.ModelSerializer):
 
     def get_profileCompleted(self, obj) -> bool:
         from apps.profiles.selectors.profile_queries import get_profile_by_user, is_profile_completed
+
         profile = get_profile_by_user(obj)
         if not profile:
             return False
@@ -80,6 +81,7 @@ class MeResponseSerializer(serializers.ModelSerializer):
 
     def get_defaultResumeId(self, obj):
         from apps.resumes.selectors.resume_queries import get_default_resume
+
         resume = get_default_resume(obj)
         return str(resume.id) if resume else None
 

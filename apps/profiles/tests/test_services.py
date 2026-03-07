@@ -1,5 +1,6 @@
-import pytest
 from datetime import date
+
+import pytest
 from django.contrib.auth import get_user_model
 from rest_framework.exceptions import ValidationError
 
@@ -10,7 +11,6 @@ from apps.profiles.models import (
     Skill,
 )
 from apps.profiles.services.create_profile import create_profile, update_profile
-from apps.profiles.services.manage_target_roles import set_target_roles
 from apps.profiles.services.manage_profile_sections import (
     create_education,
     create_experience,
@@ -19,6 +19,7 @@ from apps.profiles.services.manage_profile_sections import (
     set_profile_skills,
     update_experience,
 )
+from apps.profiles.services.manage_target_roles import set_target_roles
 
 User = get_user_model()
 
@@ -43,11 +44,14 @@ class TestCreateProfile:
 class TestUpdateProfile:
     def test_update_valid_fields(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
-        profile = update_profile(user.profile, {
-            "headline": "Senior Developer",
-            "summary": "Experienced engineer",
-            "location_text": "San Francisco",
-        })
+        profile = update_profile(
+            user.profile,
+            {
+                "headline": "Senior Developer",
+                "summary": "Experienced engineer",
+                "location_text": "San Francisco",
+            },
+        )
         assert profile.headline == "Senior Developer"
         assert profile.summary == "Experienced engineer"
 
@@ -61,10 +65,13 @@ class TestUpdateProfile:
 class TestSetTargetRoles:
     def test_create_roles(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
-        roles = set_target_roles(user.profile, [
-            {"role_name": "Backend Engineer", "priority": 1},
-            {"role_name": "Full-Stack Engineer", "priority": 2},
-        ])
+        roles = set_target_roles(
+            user.profile,
+            [
+                {"role_name": "Backend Engineer", "priority": 1},
+                {"role_name": "Full-Stack Engineer", "priority": 2},
+            ],
+        )
         assert len(roles) == 2
         assert ProfileTargetRole.objects.filter(profile=user.profile).count() == 2
 
@@ -93,19 +100,25 @@ class TestSetTargetRoles:
 class TestSetProfileSkills:
     def test_set_skills_by_name(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
-        skills = set_profile_skills(user.profile, [
-            {"skill_name": "Python", "proficiency_level": "advanced"},
-            {"skill_name": "Django", "proficiency_level": "intermediate"},
-        ])
+        skills = set_profile_skills(
+            user.profile,
+            [
+                {"skill_name": "Python", "proficiency_level": "advanced"},
+                {"skill_name": "Django", "proficiency_level": "intermediate"},
+            ],
+        )
         assert len(skills) == 2
         assert Skill.objects.filter(slug="python").exists()
 
     def test_set_skills_by_id(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
         skill = Skill.objects.create(slug="python", display_name="Python")
-        skills = set_profile_skills(user.profile, [
-            {"skill_id": str(skill.id), "proficiency_level": "expert"},
-        ])
+        skills = set_profile_skills(
+            user.profile,
+            [
+                {"skill_id": str(skill.id), "proficiency_level": "expert"},
+            ],
+        )
         assert len(skills) == 1
         assert skills[0].skill == skill
 
@@ -125,12 +138,15 @@ class TestSetProfileSkills:
 class TestExperienceCRUD:
     def test_create_experience(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
-        exp = create_experience(user.profile, {
-            "company_name": "Acme Corp",
-            "title": "Backend Developer",
-            "start_date": date(2022, 1, 1),
-            "is_current": True,
-        })
+        exp = create_experience(
+            user.profile,
+            {
+                "company_name": "Acme Corp",
+                "title": "Backend Developer",
+                "start_date": date(2022, 1, 1),
+                "is_current": True,
+            },
+        )
         assert exp.company_name == "Acme Corp"
         assert exp.source == "manual"
 
@@ -151,10 +167,13 @@ class TestExperienceCRUD:
 class TestEducationCRUD:
     def test_create_education(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
-        edu = create_education(user.profile, {
-            "institution_name": "MIT",
-            "degree_name": "BSc Computer Science",
-        })
+        edu = create_education(
+            user.profile,
+            {
+                "institution_name": "MIT",
+                "degree_name": "BSc Computer Science",
+            },
+        )
         assert edu.institution_name == "MIT"
 
 
@@ -162,8 +181,11 @@ class TestEducationCRUD:
 class TestProjectCRUD:
     def test_create_project(self):
         user = User.objects.create_user(email="test@example.com", password="password123")
-        proj = create_project(user.profile, {
-            "name": "AI Tracker",
-            "description": "Job tracking app",
-        })
+        proj = create_project(
+            user.profile,
+            {
+                "name": "AI Tracker",
+                "description": "Job tracking app",
+            },
+        )
         assert proj.name == "AI Tracker"
