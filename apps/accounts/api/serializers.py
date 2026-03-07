@@ -52,8 +52,36 @@ class UserResponseSerializer(serializers.ModelSerializer):
 class MeResponseSerializer(serializers.ModelSerializer):
     fullName = serializers.CharField(source="full_name")
     isEmailVerified = serializers.BooleanField(source="is_email_verified")
+    profileCompleted = serializers.SerializerMethodField()
+    defaultResumeId = serializers.SerializerMethodField()
+    connectedProviders = serializers.SerializerMethodField()
+    permissions = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ["id", "email", "fullName", "isEmailVerified"]
+        fields = [
+            "id",
+            "email",
+            "fullName",
+            "isEmailVerified",
+            "profileCompleted",
+            "defaultResumeId",
+            "connectedProviders",
+            "permissions",
+        ]
         read_only_fields = fields
+
+    def get_profileCompleted(self, obj) -> bool:
+        # Will be computed from profile module in Sprint 2
+        return False
+
+    def get_defaultResumeId(self, obj):
+        # Will resolve from resumes module in Sprint 2
+        return None
+
+    def get_connectedProviders(self, obj) -> list[str]:
+        # Will resolve from integrations module in Sprint 4
+        return []
+
+    def get_permissions(self, obj) -> list[str]:
+        return []
