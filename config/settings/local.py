@@ -1,4 +1,5 @@
 from .base import *  # noqa: F401, F403
+from .base import BASE_DIR  # noqa: F811
 
 DEBUG = True
 
@@ -17,7 +18,5 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
 ]
 
-# Relax permissions for local development
-REST_FRAMEWORK["DEFAULT_PERMISSION_CLASSES"] = [
-    "rest_framework.permissions.AllowAny",
-]
+# Email — log to console in development
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
