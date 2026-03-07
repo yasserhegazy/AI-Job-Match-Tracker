@@ -72,12 +72,16 @@ class MeResponseSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_profileCompleted(self, obj) -> bool:
-        # Will be computed from profile module in Sprint 2
-        return False
+        from apps.profiles.selectors.profile_queries import get_profile_by_user, is_profile_completed
+        profile = get_profile_by_user(obj)
+        if not profile:
+            return False
+        return is_profile_completed(profile)
 
     def get_defaultResumeId(self, obj):
-        # Will resolve from resumes module in Sprint 2
-        return None
+        from apps.resumes.selectors.resume_queries import get_default_resume
+        resume = get_default_resume(obj)
+        return str(resume.id) if resume else None
 
     def get_connectedProviders(self, obj) -> list[str]:
         # Will resolve from integrations module in Sprint 4
