@@ -30,6 +30,8 @@ INSTALLED_APPS = [
     # Local apps
     "apps.common",
     "apps.accounts",
+    "apps.profiles",
+    "apps.resumes",
 ]
 
 MIDDLEWARE = [
