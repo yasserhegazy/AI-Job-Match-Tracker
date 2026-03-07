@@ -19,6 +19,4 @@ class UserAdmin(BaseUserAdmin):
     )
     readonly_fields = ("created_at", "updated_at", "last_login_at")
 
-    add_fieldsets = (
-        (None, {"classes": ("wide",), "fields": ("email", "password1", "password2")}),
-    )
+    add_fieldsets = ((None, {"classes": ("wide",), "fields": ("email", "password1", "password2")}),)
