@@ -7,6 +7,12 @@ urlpatterns = [
     path("api/v1/", include("apps.accounts.urls")),
     path("api/v1/", include("apps.profiles.urls")),
     path("api/v1/", include("apps.resumes.urls")),
+    path("api/v1/", include("apps.integrations.urls")),
+    path("api/v1/", include("apps.jobs.urls")),
+    path("api/v1/", include("apps.matching.urls")),
+    path("api/v1/", include("apps.generation.urls")),
+    path("api/v1/", include("apps.applications.urls")),
+    path("api/v1/", include("apps.analytics.urls")),
 ]
 
 if settings.DEBUG:

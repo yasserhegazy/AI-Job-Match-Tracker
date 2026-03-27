@@ -33,6 +33,12 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.profiles",
     "apps.resumes",
+    "apps.integrations",
+    "apps.jobs",
+    "apps.matching",
+    "apps.generation",
+    "apps.applications",
+    "apps.analytics",
 ]
 
 MIDDLEWARE = [
