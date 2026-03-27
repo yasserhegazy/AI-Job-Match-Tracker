@@ -39,8 +39,6 @@ class ResumeDetailSerializer(serializers.ModelSerializer):
     parsingStatus = serializers.CharField(source="parsing_status")
     uploadedAt = serializers.DateTimeField(source="uploaded_at")
     archivedAt = serializers.DateTimeField(source="archived_at")
-    checksum = serializers.CharField()
-
     class Meta:
         model = BaseResume
         fields = [
@@ -51,7 +49,6 @@ class ResumeDetailSerializer(serializers.ModelSerializer):
             "fileSizeBytes",
             "isDefault",
             "parsingStatus",
-            "checksum",
             "uploadedAt",
             "archivedAt",
         ]

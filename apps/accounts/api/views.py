@@ -1,3 +1,4 @@
+from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -5,6 +6,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.accounts.selectors.user_queries import get_active_user_for_me
 from apps.accounts.services.login_user import login_user
 from apps.accounts.services.register_user import register_user
 from apps.accounts.services.reset_password import request_password_reset, reset_password
@@ -154,5 +156,18 @@ class MeView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        serializer = MeResponseSerializer(request.user)
+        profile = None
+        user = get_active_user_for_me(user_id=request.user.id) or request.user
+        try:
+            profile = user.profile
+        except ObjectDoesNotExist:
+            profile = None
+        default_resume = next(
+            (resume for resume in user.resumes.all() if resume.is_default and resume.archived_at is None),
+            None,
+        )
+        serializer = MeResponseSerializer(
+            user,
+            context={"profile": profile, "default_resume": default_resume},
+        )
         return Response(serializer.data, status=status.HTTP_200_OK)

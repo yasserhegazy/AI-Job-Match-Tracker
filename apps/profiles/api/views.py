@@ -20,6 +20,9 @@ from apps.profiles.selectors.profile_queries import (
     get_profile_with_sections,
     get_projects,
     get_target_roles,
+    get_user_education_or_404,
+    get_user_experience_or_404,
+    get_user_project_or_404,
     search_skills,
 )
 from apps.profiles.services.create_profile import create_profile, update_profile
@@ -212,19 +215,7 @@ class ExperienceDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def _get_experience(self, request, pk):
-        from apps.profiles.models import ProfileExperience
-
-        try:
-            exp = ProfileExperience.objects.select_related("profile__user").get(pk=pk)
-        except ProfileExperience.DoesNotExist:
-            from rest_framework.exceptions import NotFound
-
-            raise NotFound("Experience not found.") from None
-        if exp.profile.user != request.user:
-            from rest_framework.exceptions import PermissionDenied
-
-            raise PermissionDenied("You do not own this resource.")
-        return exp
+        return get_user_experience_or_404(user=request.user, experience_id=pk)
 
     def patch(self, request, pk):
         experience = self._get_experience(request, pk)
@@ -269,19 +260,7 @@ class EducationDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def _get_education(self, request, pk):
-        from apps.profiles.models import ProfileEducation
-
-        try:
-            edu = ProfileEducation.objects.select_related("profile__user").get(pk=pk)
-        except ProfileEducation.DoesNotExist:
-            from rest_framework.exceptions import NotFound
-
-            raise NotFound("Education not found.") from None
-        if edu.profile.user != request.user:
-            from rest_framework.exceptions import PermissionDenied
-
-            raise PermissionDenied("You do not own this resource.")
-        return edu
+        return get_user_education_or_404(user=request.user, education_id=pk)
 
     def patch(self, request, pk):
         education = self._get_education(request, pk)
@@ -326,19 +305,7 @@ class ProjectDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def _get_project(self, request, pk):
-        from apps.profiles.models import ProfileProject
-
-        try:
-            proj = ProfileProject.objects.select_related("profile__user").get(pk=pk)
-        except ProfileProject.DoesNotExist:
-            from rest_framework.exceptions import NotFound
-
-            raise NotFound("Project not found.") from None
-        if proj.profile.user != request.user:
-            from rest_framework.exceptions import PermissionDenied
-
-            raise PermissionDenied("You do not own this resource.")
-        return proj
+        return get_user_project_or_404(user=request.user, project_id=pk)
 
     def patch(self, request, pk):
         project = self._get_project(request, pk)
