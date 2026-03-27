@@ -8,6 +8,7 @@ from apps.common.enums import OAuthProvider, SyncStatus, SyncType
 from apps.integrations.models import ConnectedAccount, IntegrationSyncRun
 from apps.integrations.providers.github_client import GitHubAPIClient
 from apps.integrations.selectors.integration_queries import get_connected_account_by_provider
+from apps.integrations.tasks.sync_github_task import sync_github_repos_task
 
 logger = logging.getLogger(__name__)
 
@@ -72,8 +73,6 @@ def sync_github_repos(*, user) -> IntegrationSyncRun:
         sync_type=SyncType.REPOSITORIES,
         status=SyncStatus.PENDING,
     )
-
-    from apps.integrations.tasks.sync_github_task import sync_github_repos_task
 
     sync_github_repos_task.delay(str(sync_run.id))
     logger.info("GitHub sync triggered for account %s, run %s", account.id, sync_run.id)

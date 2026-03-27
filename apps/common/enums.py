@@ -87,6 +87,7 @@ class EventType(models.TextChoices):
 
 class NoteType(models.TextChoices):
     GENERAL = "general", "General"
+    FEEDBACK = "feedback", "Feedback"
     INTERVIEW = "interview", "Interview"
     PREP = "prep", "Prep"
     FOLLOW_UP = "follow_up", "Follow Up"

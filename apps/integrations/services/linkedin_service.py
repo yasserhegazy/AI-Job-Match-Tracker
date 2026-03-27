@@ -8,6 +8,7 @@ from apps.common.enums import OAuthProvider, SyncStatus, SyncType
 from apps.integrations.models import ConnectedAccount, IntegrationSyncRun, LinkedInProfileSnapshot
 from apps.integrations.providers.linkedin_client import LinkedInAPIClient
 from apps.integrations.selectors.integration_queries import get_connected_account_by_provider
+from apps.integrations.tasks.sync_linkedin_task import sync_linkedin_profile_task
 
 logger = logging.getLogger(__name__)
 
@@ -69,8 +70,6 @@ def sync_linkedin(*, user) -> IntegrationSyncRun:
         sync_type=SyncType.PROFILE,
         status=SyncStatus.PENDING,
     )
-
-    from apps.integrations.tasks.sync_linkedin_task import sync_linkedin_profile_task
 
     sync_linkedin_profile_task.delay(str(sync_run.id))
     logger.info("LinkedIn sync triggered for account %s, run %s", account.id, sync_run.id)
