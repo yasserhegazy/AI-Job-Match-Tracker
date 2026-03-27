@@ -99,27 +99,39 @@ def _create_profile_skills(
     profile: CandidateProfile, skills_data: list[dict]
 ) -> list[ProfileSkill]:
     """Create ProfileSkill records from parsed skills."""
-    profile_skills = []
+    normalized_skills: dict[str, str] = {}
     for skill_data in skills_data:
         skill_name = skill_data.get("name", "").strip()
         if not skill_name:
             continue
-
         slug = skill_name.lower().replace(" ", "-").replace("/", "-")
-        skill, _ = Skill.objects.get_or_create(
-            slug=slug,
-            defaults={"display_name": skill_name, "category": ""},
-        )
+        normalized_skills.setdefault(slug, skill_name)
 
-        # Avoid duplicates within this batch
-        if not any(ps.skill_id == skill.id for ps in profile_skills):
-            profile_skills.append(
-                ProfileSkill(
-                    profile=profile,
-                    skill=skill,
-                    source="resume",
-                )
-            )
+    if not normalized_skills:
+        return []
+
+    existing_skills = Skill.objects.filter(slug__in=normalized_skills.keys())
+    existing_by_slug = {skill.slug: skill for skill in existing_skills}
+
+    missing_skill_objects = [
+        Skill(slug=slug, display_name=display_name, category="")
+        for slug, display_name in normalized_skills.items()
+        if slug not in existing_by_slug
+    ]
+    if missing_skill_objects:
+        Skill.objects.bulk_create(missing_skill_objects, ignore_conflicts=True)
+
+    skill_ids = Skill.objects.filter(
+        slug__in=normalized_skills.keys()
+    ).values_list("id", flat=True)
+    profile_skills = [
+        ProfileSkill(
+            profile=profile,
+            skill_id=skill_id,
+            source="resume",
+        )
+        for skill_id in skill_ids
+    ]
 
     return ProfileSkill.objects.bulk_create(profile_skills)
 

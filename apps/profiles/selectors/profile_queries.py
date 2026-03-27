@@ -1,4 +1,5 @@
 from django.db.models import QuerySet
+from rest_framework.exceptions import NotFound, PermissionDenied
 
 from apps.profiles.models import (
     CandidateProfile,
@@ -56,12 +57,43 @@ def get_projects(profile: CandidateProfile) -> QuerySet[ProfileProject]:
 
 
 def search_skills(query: str = "", category: str = "", limit: int = 20) -> QuerySet[Skill]:
-    qs = Skill.objects.all()
+    safe_limit = max(1, min(limit, 50))
+    qs = Skill.objects.only("id", "slug", "display_name", "category")
     if query:
         qs = qs.filter(display_name__icontains=query)
     if category:
         qs = qs.filter(category=category)
-    return qs[:limit]
+    return qs[:safe_limit]
+
+
+def get_user_experience_or_404(*, user, experience_id) -> ProfileExperience:
+    try:
+        experience = ProfileExperience.objects.select_related("profile__user").get(pk=experience_id)
+    except ProfileExperience.DoesNotExist as err:
+        raise NotFound("Experience not found.") from err
+    if experience.profile.user != user:
+        raise PermissionDenied("You do not own this resource.")
+    return experience
+
+
+def get_user_education_or_404(*, user, education_id) -> ProfileEducation:
+    try:
+        education = ProfileEducation.objects.select_related("profile__user").get(pk=education_id)
+    except ProfileEducation.DoesNotExist as err:
+        raise NotFound("Education not found.") from err
+    if education.profile.user != user:
+        raise PermissionDenied("You do not own this resource.")
+    return education
+
+
+def get_user_project_or_404(*, user, project_id) -> ProfileProject:
+    try:
+        project = ProfileProject.objects.select_related("profile__user").get(pk=project_id)
+    except ProfileProject.DoesNotExist as err:
+        raise NotFound("Project not found.") from err
+    if project.profile.user != user:
+        raise PermissionDenied("You do not own this resource.")
+    return project
 
 
 def get_profile_completion_status(profile: CandidateProfile) -> dict:

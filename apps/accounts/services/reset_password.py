@@ -21,10 +21,10 @@ def request_password_reset(*, email: str) -> dict:
         return {"message": "If an account with that email exists, a reset link has been sent."}
 
     uid = urlsafe_base64_encode(force_bytes(str(user.pk)))
-    token = default_token_generator.make_token(user)
+    _ = default_token_generator.make_token(user)
 
-    # Sprint 1: log the token instead of sending email
-    logger.info(f"Password reset requested — uid: {uid}, token: {token}")
+    # Sprint 1: token delivery is stubbed; never log raw reset tokens
+    logger.info(f"Password reset requested — uid: {uid}")
 
     return {"message": "If an account with that email exists, a reset link has been sent."}
 

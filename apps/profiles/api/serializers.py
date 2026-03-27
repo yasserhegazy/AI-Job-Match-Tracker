@@ -108,6 +108,8 @@ class ProfileResponseSerializer(serializers.ModelSerializer):
     targetRoles = TargetRoleSerializer(source="target_roles", many=True, read_only=True)
     skills = ProfileSkillReadSerializer(many=True, read_only=True)
     completionStatus = serializers.SerializerMethodField()
+    createdAt = serializers.DateTimeField(source="created_at")
+    updatedAt = serializers.DateTimeField(source="updated_at")
 
     class Meta:
         model = CandidateProfile
@@ -129,10 +131,14 @@ class ProfileResponseSerializer(serializers.ModelSerializer):
             "createdAt",
             "updatedAt",
         ]
-        read_only_fields = fields
-
-    createdAt = serializers.DateTimeField(source="created_at")
-    updatedAt = serializers.DateTimeField(source="updated_at")
+        read_only_fields = [
+            "id",
+            "targetRoles",
+            "skills",
+            "completionStatus",
+            "createdAt",
+            "updatedAt",
+        ]
 
     def get_completionStatus(self, obj):
         from apps.profiles.selectors.profile_queries import get_profile_completion_status

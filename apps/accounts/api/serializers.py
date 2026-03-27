@@ -46,7 +46,7 @@ class UserResponseSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["id", "email", "fullName", "isEmailVerified", "createdAt"]
-        read_only_fields = fields
+        read_only_fields = ["id", "email", "fullName", "isEmailVerified", "createdAt"]
 
 
 class MeResponseSerializer(serializers.ModelSerializer):
@@ -69,12 +69,23 @@ class MeResponseSerializer(serializers.ModelSerializer):
             "connectedProviders",
             "permissions",
         ]
-        read_only_fields = fields
+        read_only_fields = [
+            "id",
+            "email",
+            "fullName",
+            "isEmailVerified",
+            "profileCompleted",
+            "defaultResumeId",
+            "connectedProviders",
+            "permissions",
+        ]
 
     def get_profileCompleted(self, obj) -> bool:
         from apps.profiles.selectors.profile_queries import get_profile_by_user, is_profile_completed
 
-        profile = get_profile_by_user(obj)
+        profile = self.context.get("profile")
+        if profile is None:
+            profile = get_profile_by_user(obj)
         if not profile:
             return False
         return is_profile_completed(profile)
@@ -82,7 +93,10 @@ class MeResponseSerializer(serializers.ModelSerializer):
     def get_defaultResumeId(self, obj):
         from apps.resumes.selectors.resume_queries import get_default_resume
 
-        resume = get_default_resume(obj)
+        default_resume = self.context.get("default_resume")
+        if default_resume is None:
+            default_resume = get_default_resume(obj)
+        resume = default_resume
         return str(resume.id) if resume else None
 
     def get_connectedProviders(self, obj) -> list[str]:
